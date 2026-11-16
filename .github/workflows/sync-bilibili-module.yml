@@ -22,7 +22,7 @@ jobs:
           ref: personal
           fetch-depth: 0
 
-      - name: Mirror upstream Bilibili module
+      - name: Sync and validate upstream Bilibili module
         shell: bash
         env:
           UPSTREAM_URL: https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/Official/bilibili%E5%8E%BB%E5%B9%BF%E5%91%8A.official.sgmodule
@@ -46,11 +46,14 @@ jobs:
             exit 1
           fi
 
+          python3 scripts/sync_bilibili.py "$incoming"
+
           if cmp -s "$target" "$incoming"; then
-            echo "No upstream module change."
+            echo "Published module is current and its scripts are reachable."
           else
-            echo "Upstream module change detected."
+            echo "Validated module change detected."
             cp "$incoming" "$target"
+            git diff --check -- "$target"
           fi
 
       - name: Commit synchronized module
